@@ -1,0 +1,179 @@
+﻿1	# BÃ¡o CÃ¡o NhÃ³m â€” Lab Day 09: Multi-Agent Orchestration
+2	
+3	**TÃªn nhÃ³m:** NhÃ³m 1 ngÆ°á»i  
+4	**ThÃ nh viÃªn:**
+5	| TÃªn | Vai trÃ² | Email |
+6	|-----|---------|-------|
+7	| Nguyá»…n Tháº¿ GiÃ¡p | Supervisor Owner + Worker Owner + MCP Owner + Trace & Docs Owner | giap200496@gmail.com |
+8	
+9	**NgÃ y ná»™p:** 2026-06-09  
+10	**Repo:** day09/lab  
+11	**Äá»™ dÃ i khuyáº¿n nghá»‹:** 600â€“1000 tá»«
+12	
+13	---
+14	
+15	> **HÆ°á»›ng dáº«n ná»™p group report:**
+16	> 
+17	> - File nÃ y ná»™p táº¡i: `reports/group_report.md`
+18	> - Deadline: ÄÆ°á»£c phÃ©p commit **sau 18:00** (xem SCORING.md)
+19	> - Táº­p trung vÃ o **quyáº¿t Ä‘á»‹nh ká»¹ thuáº­t cáº¥p nhÃ³m** â€” khÃ´ng trÃ¹ng láº·p vá»›i individual reports
+20	> - Pháº£i cÃ³ **báº±ng chá»©ng tá»« code/trace** â€” khÃ´ng mÃ´ táº£ chung chung
+21	> - Má»—i má»¥c pháº£i cÃ³ Ã­t nháº¥t 1 vÃ­ dá»¥ cá»¥ thá»ƒ tá»« code hoáº·c trace thá»±c táº¿ cá»§a nhÃ³m
+22	
+23	---
+24	
+25	## 1. Kiáº¿n trÃºc nhÃ³m Ä‘Ã£ xÃ¢y dá»±ng (150â€“200 tá»«)
+26	
+27	> MÃ´ táº£ ngáº¯n gá»n há»‡ thá»‘ng nhÃ³m: bao nhiÃªu workers, routing logic hoáº¡t Ä‘á»™ng tháº¿ nÃ o,
+28	> MCP tools nÃ o Ä‘Æ°á»£c tÃ­ch há»£p. DÃ¹ng káº¿t quáº£ tá»« `docs/system_architecture.md`.
+29	
+30	**Há»‡ thá»‘ng tá»•ng quan:**
+31	
+32	Sprint 1 Ä‘Ã£ hoÃ n thiá»‡n mÃ´ hÃ¬nh supervisor-worker báº±ng Python thuáº§n trong `graph.py`. Sprint 2 Ä‘Ã£ hoÃ n thiá»‡n Ä‘áº§y Ä‘á»§ 3 workers theo contract trong `contracts/worker_contracts.yaml`: `retrieval_worker` (truy váº¥n ChromaDB), `policy_tool_worker` (policy + exception detection), `synthesis_worker` (grounded answer + citation). Luá»“ng cháº¡y lÃ : supervisor Ä‘á»c task, gÃ¡n `supervisor_route`, `route_reason`, `risk_high`, sau Ä‘Ã³ Ä‘iá»u phá»‘i sang worker phÃ¹ há»£p, rá»“i luÃ´n Ä‘i qua synthesis Ä‘á»ƒ táº¡o cÃ¢u tráº£ lá»i cuá»‘i. State dÃ¹ng chung lÃ  `AgentState` giÃºp trace Ä‘Æ°á»£c toÃ n bá»™ quÃ¡ trÃ¬nh tá»« input Ä‘áº¿n output, bao gá»“m `history`, `workers_called`, `latency_ms`, `run_id`.
+33	
+34	Sprint 3 dÃ¹ng má»©c Standard (Mock MCP Server). `mcp_server.py` Ä‘Ã£ expose 4 tools (`search_kb`, `get_ticket_info`, `check_access_permission`, `create_ticket`) qua `dispatch_tool()` vÃ  `list_tools()`. `policy_tool_worker` gá»i MCP qua client wrapper `_call_mcp_tool(...)` thay vÃ¬ truy cáº­p ChromaDB trá»±c tiáº¿p á»Ÿ policy flow.
+35	
+36	Sau khi hoÃ n thiá»‡n Sprint 3, trace Ä‘Ã£ ghi Ä‘á»§ cáº£ cá»¥m `mcp_tools_used`, `mcp_tool_called`, `mcp_result` á»Ÿ top-level state Ä‘á»ƒ phá»¥c vá»¥ cháº¥m Ä‘iá»ƒm vÃ  debug nhanh.
+37	
+38	Káº¿t quáº£ cháº¡y thá»±c táº¿: `python graph.py` cháº¡y thÃ nh cÃ´ng, route Ä‘Æ°á»£c cáº£ retrieval vÃ  policy, trace Ä‘Æ°á»£c lÆ°u táº¡i `artifacts/traces/`. Test Ä‘á»™c láº­p 3 worker cháº¡y thÃ nh cÃ´ng báº±ng `python workers/retrieval.py`, `python workers/policy_tool.py`, `python workers/synthesis.py`. Test MCP Ä‘á»™c láº­p `python mcp_server.py` cÅ©ng pass Ä‘á»§ cÃ¡c case discovery/call/error.
+39	
+40	**Routing logic cá»‘t lÃµi:**
+41	> MÃ´ táº£ logic supervisor dÃ¹ng Ä‘á»ƒ quyáº¿t Ä‘á»‹nh route (keyword matching, LLM classifier, rule-based, v.v.)
+42	
+43	NhÃ³m chá»n rule-based keyword routing cho Sprint 1:
+44	- Task cÃ³ tÃ­n hiá»‡u váº­n hÃ nh (`p1`, `sla`, `ticket`, `escalation`) -> `retrieval_worker`
+45	- Task cÃ³ tÃ­n hiá»‡u policy/access/refund -> `policy_tool_worker`
+46	- Task cÃ³ mÃ£ lá»—i khÃ´ng rÃµ (`ERR-*`) khÃ´ng cÃ³ ngá»¯ cáº£nh -> `human_review`
+47	
+48	Má»—i láº§n route Ä‘á»u ghi lÃ½ do vÃ o `route_reason` Ä‘á»ƒ há»— trá»£ debug.
+49	
+50	**MCP tools Ä‘Ã£ tÃ­ch há»£p:**
+51	> Liá»‡t kÃª tools Ä‘Ã£ implement vÃ  1 vÃ­ dá»¥ trace cÃ³ gá»i MCP tool.
+52	
+53	- `search_kb`: CÃ³ trong `mcp_server.py`, gá»i tá»« `policy_tool_worker` khi cáº§n truy váº¥n policy context.
+54	- `get_ticket_info`: CÃ³ trong `mcp_server.py`, dÃ¹ng cho ngá»¯ cáº£nh ticket/P1.
+55	- Báº±ng chá»©ng trace: run `run_20260609_112810.json` ghi `workers_called=["policy_tool_worker", "synthesis_worker"]`, `mcp_tool_called=["search_kb"]`, vÃ  `mcp_result` chá»©a output thá»±c tá»« tool.
+56	
+57	**Káº¿t quáº£ Sprint 2-3 (worker + MCP):**
+58	- Retrieval: tráº£ vá» `retrieved_chunks` cÃ³ `text/source/score/metadata` vÃ  `retrieved_sources`.
+59	- Policy: detect Ä‘Æ°á»£c exception báº¯t buá»™c (`flash_sale`, `digital_product`, `activated_product`).
+60	- MCP: policy flow gá»i tool qua `dispatch_tool`, trace cÃ³ Ä‘áº§y Ä‘á»§ `mcp_tools_used`, `mcp_tool_called`, `mcp_result`.
+61	- Synthesis: tráº£ lá»i grounded, tá»± abstain khi thiáº¿u evidence, vÃ  cÃ³ citation nguá»“n.
+62	
+63	---
+64	
+65	## 2. Quyáº¿t Ä‘á»‹nh ká»¹ thuáº­t quan trá»ng nháº¥t (200â€“250 tá»«)
+66	
+67	> Chá»n **1 quyáº¿t Ä‘á»‹nh thiáº¿t káº¿** mÃ  nhÃ³m tháº£o luáº­n vÃ  Ä‘Ã¡nh Ä‘á»•i nhiá»u nháº¥t.
+68	> Pháº£i cÃ³: (a) váº¥n Ä‘á» gáº·p pháº£i, (b) cÃ¡c phÆ°Æ¡ng Ã¡n cÃ¢n nháº¯c, (c) lÃ½ do chá»n phÆ°Æ¡ng Ã¡n Ä‘Ã£ chá»n.
+69	
+70	**Quyáº¿t Ä‘á»‹nh:** DÃ¹ng keyword/rule-based routing trong supervisor thay vÃ¬ gá»i LLM classifier á»Ÿ Sprint 1.
+71	
+72	**Bá»‘i cáº£nh váº¥n Ä‘á»:**
+73	
+74	Má»¥c tiÃªu Sprint 1 lÃ  tÃ¡ch monolith thÃ nh orchestrator cÃ³ trace rÃµ rÃ ng. Náº¿u dÃ¹ng LLM classifier ngay tá»« Ä‘áº§u thÃ¬ routing khÃ³ kiá»ƒm chá»©ng, Ä‘á»™ trá»… tÄƒng, vÃ  khÃ³ debug khi sai route.
+75	
+76	**CÃ¡c phÆ°Æ¡ng Ã¡n Ä‘Ã£ cÃ¢n nháº¯c:**
+77	
+78	| PhÆ°Æ¡ng Ã¡n | Æ¯u Ä‘iá»ƒm | NhÆ°á»£c Ä‘iá»ƒm |
+79	|-----------|---------|-----------|
+80	| Rule-based keyword routing | Nhanh, deterministic, dá»… debug báº±ng `route_reason` | CÃ³ thá»ƒ thiáº¿u linh hoáº¡t khi cÃ¢u há»i láº¡ |
+81	| LLM-based classifier | Linh hoáº¡t hÆ¡n vá»›i cÃ¢u há»i ngÃ´n ngá»¯ tá»± nhiÃªn | TÄƒng Ä‘á»™ trá»…, tÄƒng chi phÃ­, khÃ³ kiá»ƒm soÃ¡t lá»—i route |
+82	
+83	**PhÆ°Æ¡ng Ã¡n Ä‘Ã£ chá»n vÃ  lÃ½ do:**
+84	
+85	Chá»n rule-based cho Sprint 1 Ä‘á»ƒ Ä‘áº¡t tiÃªu chÃ­ cháº¥m Ä‘iá»ƒm báº¯t buá»™c: route Ä‘Ãºng Ã­t nháº¥t 2 loáº¡i task vÃ  ghi `route_reason` rÃµ rÃ ng. Sau khi supervisor á»•n Ä‘á»‹nh má»›i nÃ¢ng cáº¥p lÃªn hybrid routing á»Ÿ Sprint sau.
+86	
+87	**Báº±ng chá»©ng tá»« trace/code:**
+88	> Dáº«n chá»©ng cá»¥ thá»ƒ (VD: route_reason trong trace, Ä‘oáº¡n code, v.v.)
+89	
+90	```
+91	Route   : retrieval_worker
+92	Reason  : task contains P1/SLA/ticket signal -> retrieval_worker (operational evidence first) | needs_tool=no
+93	
+94	Route   : policy_tool_worker
+95	Reason  : task contains policy/access/refund signal -> policy_tool_worker (MCP enabled) | needs_tool=yes
+96	```
+97	
+98	---
+99	
+100	## 3. Káº¿t quáº£ grading questions (150â€“200 tá»«)
+101	
+102	> Sau khi cháº¡y pipeline vá»›i grading_questions.json (public lÃºc 17:00):
+103	> - NhÃ³m Ä‘áº¡t bao nhiÃªu Ä‘iá»ƒm raw?
+104	> - CÃ¢u nÃ o pipeline xá»­ lÃ½ tá»‘t nháº¥t?
+105	> - CÃ¢u nÃ o pipeline fail hoáº·c gáº·p khÃ³ khÄƒn?
+106	
+107	**Tá»•ng Ä‘iá»ƒm raw Æ°á»›c tÃ­nh:** 79 / 96
+108	
+109	**Cáº­p nháº­t Sprint 4:** ÄÃ£ cháº¡y `python eval_trace.py --grading` thÃ nh cÃ´ng vÃ  sinh `artifacts/grading_run.jsonl` (10/10 cÃ¢u). Raw score á»Ÿ Ä‘Ã¢y lÃ  Æ°á»›c tÃ­nh theo rubric; Ä‘iá»ƒm chÃ­nh thá»©c do giáº£ng viÃªn cháº¥m theo `grading_criteria` tá»«ng cÃ¢u.
+110	
+111	**CÃ¢u pipeline xá»­ lÃ½ tá»‘t nháº¥t:**
+112	- ID: `gq10` â€” LÃ½ do tá»‘t: tráº£ lá»i Ä‘Ãºng temporal scoping (Ä‘Æ¡n trÆ°á»›c 01/02/2026 khÃ´ng Ã¡p dá»¥ng policy v4), cÃ³ káº¿t luáº­n rÃµ vÃ  bÃ¡m Ä‘Ãºng policy version.
+113	
+114	**CÃ¢u pipeline fail hoáº·c partial:**
+115	- ID: `gq05` â€” Fail á»Ÿ Ä‘Ã¢u: káº¿t luáº­n sai trá»ng tÃ¢m vá» kháº£ nÄƒng cáº¥p Level 4 cho contractor (tráº£ lá»i theo hÆ°á»›ng tá»« chá»‘i).  
+116	  Root cause: route Ä‘Ãºng (`policy_tool_worker`) nhÆ°ng reasoning synthesis chÆ°a bÃ¡m cháº·t pháº§n scope + role mapping trong SOP, dáº«n Ä‘áº¿n diá»…n giáº£i lá»‡ch so vá»›i expected.
+117	
+118	**CÃ¢u gq07 (abstain):** NhÃ³m xá»­ lÃ½ tháº¿ nÃ o?
+119	
+120	NhÃ³m abstain Ä‘Ãºng: tráº£ lá»i â€œKhÃ´ng Ä‘á»§ thÃ´ng tin trong tÃ i liá»‡u ná»™i bá»™â€, khÃ´ng bá»‹a con sá»‘ pháº¡t SLA. ÄÃ¢y lÃ  case quan trá»ng Ä‘á»ƒ trÃ¡nh penalty hallucination.
+121	
+122	**CÃ¢u gq09 (multi-hop khÃ³ nháº¥t):** Trace ghi Ä‘Æ°á»£c 2 workers khÃ´ng? Káº¿t quáº£ tháº¿ nÃ o?
+123	
+124	Vá»›i grading set hiá»‡n táº¡i, cÃ¢u `gq09` lÃ  máº­t kháº©u (khÃ´ng pháº£i multi-hop hardest nhÆ° báº£n rubric máº«u), trace Ä‘i `retrieval_worker -> synthesis_worker` vÃ  tráº£ Ä‘Ãºng má»‘c 90 ngÃ y + nháº¯c trÆ°á»›c 7 ngÃ y, nhÆ°ng thiáº¿u rÃµ kÃªnh Ä‘á»•i máº­t kháº©u nÃªn chá»‰ á»Ÿ má»©c partial.
+125	
+126	---
+127	
+128	## 4. So sÃ¡nh Day 08 vs Day 09 â€” Äiá»u nhÃ³m quan sÃ¡t Ä‘Æ°á»£c (150â€“200 tá»«)
+129	
+130	> Dá»±a vÃ o `docs/single_vs_multi_comparison.md` â€” trÃ­ch káº¿t quáº£ thá»±c táº¿.
+131	
+132	**Metric thay Ä‘á»•i rÃµ nháº¥t (cÃ³ sá»‘ liá»‡u):**
+133	
+134	Debuggability tÄƒng rÃµ nháº¥t: Day09 cÃ³ route visibility (`route_reason`) vÃ  trace worker-level. Trong test run 15 cÃ¢u, `routing_distribution` lÃ  66.7% retrieval / 33.3% policy, `avg_latency` 19035ms, `abstain_rate` 20.0%.
+135	
+136	**Äiá»u nhÃ³m báº¥t ngá» nháº¥t khi chuyá»ƒn tá»« single sang multi-agent:**
+137	
+138	Äiá»ƒm báº¥t ngá» lÃ  kháº£ nÄƒng khoanh vÃ¹ng lá»—i ráº¥t nhanh: chá»‰ cáº§n má»Ÿ trace lÃ  tháº¥y ngay lá»—i thuá»™c route, retrieval hay synthesis. Chi phÃ­ latency cÃ³ tÄƒng, nhÆ°ng thá»i gian debug giáº£m Ä‘Ã¡ng ká»ƒ.
+139	
+140	**TrÆ°á»ng há»£p multi-agent KHÃ”NG giÃºp Ã­ch hoáº·c lÃ m cháº­m há»‡ thá»‘ng:**
+141	
+142	CÃ¡c cÃ¢u Ä‘Æ¡n giáº£n má»™t-fact (vd. store credit 110%) khÃ´ng hÆ°á»Ÿng lá»£i nhiá»u tá»« orchestration; overhead routing + retrieval khiáº¿n thá»i gian tráº£ lá»i dÃ i hÆ¡n so vá»›i ká»³ vá»ng single-pass.
+143	
+144	---
+145	
+146	## 5. PhÃ¢n cÃ´ng vÃ  Ä‘Ã¡nh giÃ¡ nhÃ³m (100â€“150 tá»«)
+147	
+148	> ÄÃ¡nh giÃ¡ trung thá»±c vá» quÃ¡ trÃ¬nh lÃ m viá»‡c nhÃ³m.
+149	
+150	**PhÃ¢n cÃ´ng thá»±c táº¿:**
+151	
+152	| ThÃ nh viÃªn | Pháº§n Ä‘Ã£ lÃ m | Sprint |
+153	|------------|-------------|--------|
+154	| Nguyá»…n Tháº¿ GiÃ¡p | Supervisor + Workers + MCP + Trace/Docs (nhÃ³m 1 ngÆ°á»i) | 1-4 |
+155	
+156	**Äiá»u nhÃ³m lÃ m tá»‘t:**
+157	
+158	HoÃ n thÃ nh Sprint 1, Sprint 2 vÃ  Sprint 3 theo Ä‘Ãºng contract; cÃ³ test Ä‘á»™c láº­p tá»«ng worker, test MCP server riÃªng, vÃ  cháº¡y láº¡i end-to-end Ä‘á»ƒ trÃ¡nh regression.
+159	
+160	**Äiá»u nhÃ³m lÃ m chÆ°a tá»‘t hoáº·c gáº·p váº¥n Ä‘á» vá» phá»‘i há»£p:**
+161	
+162	Do mÃ´ hÃ¬nh 1 ngÆ°á»i nÃªn tá»‘c Ä‘á»™ á»•n nhÆ°ng thiáº¿u pháº£n biá»‡n chÃ©o; pháº§n Sprint 4 (metrics/so sÃ¡nh Day 08 vs Day 09) chÆ°a Ä‘Æ°á»£c chá»‘t sá»›m.
+163	
+164	**Náº¿u lÃ m láº¡i, nhÃ³m sáº½ thay Ä‘á»•i gÃ¬ trong cÃ¡ch tá»• chá»©c?**
+165	
+166	Giá»¯ checklist theo sprint ngay tá»« Ä‘áº§u vÃ  chá»‘t trace evidence sau má»—i láº§n pass test thay vÃ¬ dá»“n cuá»‘i buá»•i.
+167	
+168	---
+169	
+170	## 6. Náº¿u cÃ³ thÃªm 1 ngÃ y, nhÃ³m sáº½ lÃ m gÃ¬? (50â€“100 tá»«)
+171	
+172	> 1â€“2 cáº£i tiáº¿n cá»¥ thá»ƒ vá»›i lÃ½ do cÃ³ báº±ng chá»©ng tá»« trace/scorecard.
+173	
+174	Náº¿u cÃ³ thÃªm 1 ngÃ y, nhÃ³m sáº½ Æ°u tiÃªn nÃ¢ng cáº¥p routing tá»« rule-based sang hybrid (rule + lightweight classifier) cho cÃ¢u cÃ³ nhiá»u intent Ä‘á»“ng thá»i (SLA + access). Báº±ng chá»©ng lÃ  cÃ¡c case tÆ°Æ¡ng tá»± q13/q15 trong test run váº«n bá»‹ route thiÃªn vá» retrieval, lÃ m giáº£m Ä‘á»™ á»•n Ä‘á»‹nh á»Ÿ multi-hop.
+175	
+176	---
+177	
+178	*File nÃ y lÆ°u táº¡i: `reports/group_report.md`*  
+179	*Commit sau 18:00 Ä‘Æ°á»£c phÃ©p theo SCORING.md*

@@ -1,0 +1,238 @@
+[
+  {
+    "id": "q01",
+    "question": "SLA xử lý ticket P1 là bao lâu?",
+    "expected_route": "retrieval_worker",
+    "supervisor_route": "retrieval_worker",
+    "route_reason": "task contains P1/SLA/ticket signal -> retrieval_worker (operational evidence first) | needs_tool=no",
+    "workers_called": [
+      "retrieval_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [],
+    "confidence": 0.1,
+    "latency_ms": 25293,
+    "trace_file": "artifacts/traces/run_20260609_115624.json"
+  },
+  {
+    "id": "q02",
+    "question": "Khách hàng có thể yêu cầu hoàn tiền trong bao nhiêu ngày?",
+    "expected_route": "retrieval_worker",
+    "supervisor_route": "policy_tool_worker",
+    "route_reason": "task contains policy/access/refund signal -> policy_tool_worker (MCP enabled) | needs_tool=yes",
+    "workers_called": [
+      "policy_tool_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [
+      "search_kb"
+    ],
+    "confidence": 0.1,
+    "latency_ms": 10785,
+    "trace_file": "artifacts/traces/run_20260609_115650.json"
+  },
+  {
+    "id": "q03",
+    "question": "Ai phải phê duyệt để cấp quyền Level 3?",
+    "expected_route": "policy_tool_worker",
+    "supervisor_route": "policy_tool_worker",
+    "route_reason": "task contains policy/access/refund signal -> policy_tool_worker (MCP enabled) | needs_tool=yes",
+    "workers_called": [
+      "policy_tool_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [
+      "search_kb"
+    ],
+    "confidence": 0.1,
+    "latency_ms": 12129,
+    "trace_file": "artifacts/traces/run_20260609_115700.json"
+  },
+  {
+    "id": "q04",
+    "question": "Tài khoản bị khóa sau bao nhiêu lần đăng nhập sai?",
+    "expected_route": "retrieval_worker",
+    "supervisor_route": "retrieval_worker",
+    "route_reason": "default route: retrieval for general factual query | needs_tool=no",
+    "workers_called": [
+      "retrieval_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [],
+    "confidence": 0.11,
+    "latency_ms": 9964,
+    "trace_file": "artifacts/traces/run_20260609_115713.json"
+  },
+  {
+    "id": "q05",
+    "question": "Nhân viên được làm remote tối đa mấy ngày mỗi tuần?",
+    "expected_route": "retrieval_worker",
+    "supervisor_route": "retrieval_worker",
+    "route_reason": "default route: retrieval for general factual query | needs_tool=no",
+    "workers_called": [
+      "retrieval_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [],
+    "confidence": 0.1,
+    "latency_ms": 11049,
+    "trace_file": "artifacts/traces/run_20260609_115723.json"
+  },
+  {
+    "id": "q06",
+    "question": "Ticket P1 không được phản hồi sau 10 phút. Hệ thống tự động làm gì?",
+    "expected_route": "retrieval_worker",
+    "supervisor_route": "retrieval_worker",
+    "route_reason": "task contains P1/SLA/ticket signal -> retrieval_worker (operational evidence first) | needs_tool=no",
+    "workers_called": [
+      "retrieval_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [],
+    "confidence": 0.13,
+    "latency_ms": 13879,
+    "trace_file": "artifacts/traces/run_20260609_115734.json"
+  },
+  {
+    "id": "q07",
+    "question": "Sản phẩm kỹ thuật số (license key) có được hoàn tiền không?",
+    "expected_route": "policy_tool_worker",
+    "supervisor_route": "policy_tool_worker",
+    "route_reason": "task contains policy/access/refund signal -> policy_tool_worker (MCP enabled) | needs_tool=yes",
+    "workers_called": [
+      "policy_tool_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [
+      "search_kb"
+    ],
+    "confidence": 0.1,
+    "latency_ms": 13467,
+    "trace_file": "artifacts/traces/run_20260609_115748.json"
+  },
+  {
+    "id": "q08",
+    "question": "Quy trình xử lý sự cố P1 gồm mấy bước và bước đầu tiên là gì?",
+    "expected_route": "retrieval_worker",
+    "supervisor_route": "retrieval_worker",
+    "route_reason": "task contains P1/SLA/ticket signal -> retrieval_worker (operational evidence first) | needs_tool=no",
+    "workers_called": [
+      "retrieval_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [],
+    "confidence": 0.3,
+    "latency_ms": 9918,
+    "trace_file": "artifacts/traces/run_20260609_115801.json"
+  },
+  {
+    "id": "q09",
+    "question": "ERR-403-AUTH là lỗi gì và cách xử lý?",
+    "expected_route": "retrieval_worker",
+    "supervisor_route": "retrieval_worker",
+    "route_reason": "unknown error code without policy/retrieval context -> human_review | needs_tool=no | human approved → retrieval",
+    "workers_called": [
+      "human_review",
+      "retrieval_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [],
+    "confidence": 0.3,
+    "latency_ms": 9139,
+    "trace_file": "artifacts/traces/run_20260609_115811.json"
+  },
+  {
+    "id": "q10",
+    "question": "Store credit khi hoàn tiền có giá trị bao nhiêu so với tiền gốc?",
+    "expected_route": "policy_tool_worker",
+    "supervisor_route": "policy_tool_worker",
+    "route_reason": "task contains policy/access/refund signal -> policy_tool_worker (MCP enabled) | needs_tool=yes",
+    "workers_called": [
+      "policy_tool_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [
+      "search_kb"
+    ],
+    "confidence": 0.1,
+    "latency_ms": 9629,
+    "trace_file": "artifacts/traces/run_20260609_115820.json"
+  },
+  {
+    "id": "q11",
+    "question": "Ticket P1 được tạo lúc 22:47. Ai sẽ nhận thông báo đầu tiên và qua kênh nào? Escalation xảy ra lúc mấy giờ?",
+    "expected_route": "retrieval_worker",
+    "supervisor_route": "retrieval_worker",
+    "route_reason": "task contains P1/SLA/ticket signal -> retrieval_worker (operational evidence first) | needs_tool=no",
+    "workers_called": [
+      "retrieval_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [],
+    "confidence": 0.1,
+    "latency_ms": 15123,
+    "trace_file": "artifacts/traces/run_20260609_115830.json"
+  },
+  {
+    "id": "q12",
+    "question": "Khách hàng đặt đơn ngày 31/01/2026 và yêu cầu hoàn tiền ngày 07/02/2026. Sản phẩm lỗi nhà sản xuất, chưa kích hoạt, không phải Flash Sale. Được hoàn tiền không?",
+    "expected_route": "policy_tool_worker",
+    "supervisor_route": "policy_tool_worker",
+    "route_reason": "task contains policy/access/refund signal -> policy_tool_worker (MCP enabled) | needs_tool=yes",
+    "workers_called": [
+      "policy_tool_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [
+      "search_kb"
+    ],
+    "confidence": 0.3,
+    "latency_ms": 21956,
+    "trace_file": "artifacts/traces/run_20260609_115845.json"
+  },
+  {
+    "id": "q13",
+    "question": "Contractor cần Admin Access (Level 3) để khắc phục sự cố P1 đang active. Quy trình cấp quyền tạm thời như thế nào?",
+    "expected_route": "policy_tool_worker",
+    "supervisor_route": "retrieval_worker",
+    "route_reason": "task contains P1/SLA/ticket signal -> retrieval_worker (operational evidence first) | needs_tool=no",
+    "workers_called": [
+      "retrieval_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [],
+    "confidence": 0.18,
+    "latency_ms": 33831,
+    "trace_file": "artifacts/traces/run_20260609_115907.json"
+  },
+  {
+    "id": "q14",
+    "question": "Nhân viên vừa vào thử việc (trong probation period) muốn làm remote vì lý do cá nhân. Điều kiện là gì?",
+    "expected_route": "retrieval_worker",
+    "supervisor_route": "retrieval_worker",
+    "route_reason": "default route: retrieval for general factual query | needs_tool=no",
+    "workers_called": [
+      "retrieval_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [],
+    "confidence": 0.1,
+    "latency_ms": 27306,
+    "trace_file": "artifacts/traces/run_20260609_115941.json"
+  },
+  {
+    "id": "q15",
+    "question": "Ticket P1 lúc 2am. Cần cấp Level 2 access tạm thời cho contractor để thực hiện emergency fix. Đồng thời cần notify stakeholders theo SLA. Nêu đủ cả hai quy trình.",
+    "expected_route": "policy_tool_worker",
+    "supervisor_route": "retrieval_worker",
+    "route_reason": "task contains P1/SLA/ticket signal -> retrieval_worker (operational evidence first) | risk_high=true | needs_tool=no",
+    "workers_called": [
+      "retrieval_worker",
+      "synthesis_worker"
+    ],
+    "mcp_tool_called": [],
+    "confidence": 0.14,
+    "latency_ms": 62051,
+    "trace_file": "artifacts/traces/run_20260609_120008.json"
+  }
+]

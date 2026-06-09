@@ -1,0 +1,41 @@
+﻿1	# BÃ¡o CÃ¡o CÃ¡ NhÃ¢n â€” Lab Day 09: Multi-Agent Orchestration
+2	
+3	**Há» vÃ  tÃªn:** Nguyá»…n Tháº¿ GiÃ¡p  
+4	**Vai trÃ² trong nhÃ³m:** Supervisor Owner + Worker Owner + MCP Owner + Trace & Docs Owner (nhÃ³m 1 ngÆ°á»i)  
+5	**NgÃ y ná»™p:** 2026-06-09
+6	
+7	---
+8	
+9	## 1. TÃ´i phá»¥ trÃ¡ch pháº§n nÃ o?
+10	
+11	Trong lab nÃ y tÃ´i phá»¥ trÃ¡ch toÃ n bá»™ pipeline vÃ¬ nhÃ³m chá»‰ cÃ³ 1 ngÆ°á»i. á»ž lá»›p Ä‘iá»u phá»‘i, tÃ´i lÃ m `graph.py` vá»›i `AgentState`, `supervisor_node`, `route_decision`, vÃ  `run_graph`, báº£o Ä‘áº£m route Ä‘Ãºng vÃ  cÃ³ `route_reason`. á»ž lá»›p xá»­ lÃ½ nghiá»‡p vá»¥, tÃ´i lÃ m ba worker: `workers/retrieval.py` (truy xuáº¥t báº±ng chá»©ng), `workers/policy_tool.py` (kiá»ƒm tra policy vÃ  gá»i tool), `workers/synthesis.py` (tá»•ng há»£p cÃ¢u tráº£ lá»i grounded).
+12	
+13	á»ž pháº§n cÃ´ng cá»¥ ngoÃ i, tÃ´i lÃ m `mcp_server.py` theo Mock Standard mode vá»›i 4 tools: `search_kb`, `get_ticket_info`, `check_access_permission`, `create_ticket`. Trong policy flow, worker gá»i tool qua `dispatch_tool()`. á»ž pháº§n trace vÃ  Ä‘Ã¡nh giÃ¡, tÃ´i lÃ m `eval_trace.py` Ä‘á»ƒ cháº¡y test, grading, vÃ  xuáº¥t artifact. Báº±ng chá»©ng lÃ  cÃ³ Ä‘á»§ `artifacts/eval_report.json`, `artifacts/test_run_summary.json`, `artifacts/grading_run.jsonl`, cÃ¹ng cÃ¡c trace trong `artifacts/traces/`.
+14	
+15	## 2. TÃ´i Ä‘Ã£ ra má»™t quyáº¿t Ä‘á»‹nh ká»¹ thuáº­t gÃ¬?
+16	
+17	Quyáº¿t Ä‘á»‹nh ká»¹ thuáº­t quan trá»ng nháº¥t tÃ´i chá»§ Ä‘á»™ng chá»n lÃ  dÃ¹ng routing rule-based báº±ng keyword á»Ÿ supervisor thay vÃ¬ dÃ¹ng LLM classifier ngay tá»« Sprint 1. Hai phÆ°Æ¡ng Ã¡n tÃ´i cÃ¢n nháº¯c lÃ : (1) gá»i LLM Ä‘á»ƒ phÃ¢n loáº¡i intent rá»“i route; (2) dÃ¹ng luáº­t Ä‘Æ¡n giáº£n, Æ°u tiÃªn tÃ­n hiá»‡u nghiá»‡p vá»¥ chÃ­nh nhÆ° P1/SLA/ticket cho retrieval vÃ  policy/access/refund cho policy tool. TÃ´i chá»n phÆ°Æ¡ng Ã¡n (2).
+18	
+19	LÃ½ do chÃ­nh lÃ  tÃ­nh á»•n Ä‘á»‹nh vÃ  kháº£ nÄƒng debug trong thá»i gian lab ngáº¯n. Vá»›i rule-based, cÃ¹ng má»™t input cho route láº·p láº¡i Ä‘Æ°á»£c, dá»… xÃ¡c minh qua `route_reason`, dá»… truy ngÆ°á»£c náº¿u sai. Báº±ng chá»©ng lÃ  trace thá»ƒ hiá»‡n rÃµ hai nhÃ¡nh chÃ­nh: nhÃ¡nh retrieval khi cÃ¢u cÃ³ tÃ­n hiá»‡u SLA/P1 vÃ  nhÃ¡nh policy khi cÃ¢u cÃ³ tÃ­n hiá»‡u hoÃ n tiá»n/quyá»n truy cáº­p.
+20	
+21	Trade-off lÃ  giáº£m linh hoáº¡t á»Ÿ cÃ¢u nhiá»u intent Ä‘á»“ng thá»i. á»ž má»™t sá»‘ cÃ¢u multi-hop, route cÃ³ thá»ƒ thiÃªn vá» retrieval do tÃ­n hiá»‡u tá»« khÃ³a máº¡nh hÆ¡n, lÃ m policy context chÆ°a Ä‘Æ°á»£c khai thÃ¡c tá»‘i Ä‘a.
+22	
+23	## 3. TÃ´i Ä‘Ã£ sá»­a má»™t lá»—i gÃ¬?
+24	
+25	Lá»—i thá»±c táº¿ lá»›n nháº¥t tÃ´i gáº·p lÃ  `eval_trace.py` bá»‹ crash trÃªn Windows khi Ä‘á»c trace Ä‘á»ƒ tá»•ng há»£p bÃ¡o cÃ¡o. Triá»‡u chá»©ng lÃ  pipeline dá»«ng á»Ÿ bÆ°á»›c phÃ¢n tÃ­ch vá»›i `UnicodeDecodeError` kiá»ƒu `charmap`.
+26	
+27	Root cause náº±m á»Ÿ thao tÃ¡c Ä‘á»c file trace dÃ¹ng encoding máº·c Ä‘á»‹nh cá»§a Windows (cp1252), trong khi dá»¯ liá»‡u trace chá»©a UTF-8 tiáº¿ng Viá»‡t. TÃ´i sá»­a báº±ng fallback: `utf-8` -> `utf-8-sig` -> `latin-1`. TÃ´i cÅ©ng bá»• sung hÆ°á»›ng tÃ­nh metric tá»« batch hiá»‡n táº¡i Ä‘á»ƒ trÃ¡nh nhiá»…u do trace lá»‹ch sá»­.
+28	
+29	Káº¿t quáº£ sau sá»­a: `python eval_trace.py` cháº¡y end-to-end vá»›i 15 test questions vÃ  sinh Ä‘á»§ artifact; `python eval_trace.py --grading` táº¡o `artifacts/grading_run.jsonl` Ä‘á»§ 10 dÃ²ng. BÆ°á»›c phÃ¢n tÃ­ch á»•n Ä‘á»‹nh hÆ¡n trÃªn Windows.
+30	
+31	## 4. TÃ´i tá»± Ä‘Ã¡nh giÃ¡ Ä‘Ã³ng gÃ³p cá»§a mÃ¬nh
+32	
+33	Äiá»ƒm tÃ´i lÃ m tá»‘t nháº¥t lÃ  giá»¯ Ä‘Æ°á»£c luá»“ng end-to-end xuyÃªn suá»‘t 4 sprint: route Ä‘Æ°á»£c, worker cháº¡y Ä‘á»™c láº­p, policy gá»i MCP, vÃ  trace Ä‘á»§ trÆ°á»ng Ä‘á»ƒ kiá»ƒm chá»©ng. Nhá» váº­y, khi cÃ³ lá»—i tÃ´i xÃ¡c Ä‘á»‹nh nhanh hÆ¡n vá»‹ trÃ­ lá»—i.
+34	
+35	Äiá»ƒm tÃ´i cÃ²n yáº¿u lÃ  chÆ°a tá»‘i Æ°u cháº¥t lÆ°á»£ng route cho cÃ¡c cÃ¢u multi-intent khÃ³. Má»™t sá»‘ trÆ°á»ng há»£p cáº§n Ä‘á»“ng thá»i báº±ng chá»©ng váº­n hÃ nh vÃ  policy, nhÆ°ng route ban Ä‘áº§u váº«n thiÃªn vá» má»™t phÃ­a. Äiá»u nÃ y lÃ m cháº¥t lÆ°á»£ng tráº£ lá»i chÆ°a á»•n Ä‘á»‹nh tuyá»‡t Ä‘á»‘i á»Ÿ cÃ¡c cÃ¢u khÃ³.
+36	
+37	Vá»›i nhÃ³m 1 ngÆ°á»i, toÃ n bá»™ tiáº¿n Ä‘á»™ phá»¥ thuá»™c vÃ o tÃ´i á»Ÿ má»i máº¯t xÃ­ch: náº¿u má»™t pháº§n chÆ°a xong thÃ¬ pipeline ná»™p bÃ i khÃ´ng thá»ƒ hoÃ n chá»‰nh. TÃ´i khÃ´ng phá»¥ thuá»™c thÃ nh viÃªn khÃ¡c, nhÆ°ng váº«n phá»¥ thuá»™c thá»i Ä‘iá»ƒm public `grading_questions.json` vÃ  á»•n Ä‘á»‹nh API/embedding.
+38	
+39	## 5. Náº¿u cÃ³ thÃªm 2 giá», tÃ´i sáº½ lÃ m gÃ¬?
+40	
+41	TÃ´i sáº½ nÃ¢ng supervisor tá»« rule-based thuáº§n sang hybrid routing (rule + classifier nháº¹) cho nhÃ³m cÃ¢u cÃ³ nhiá»u intent Ä‘á»“ng thá»i. LÃ½ do lÃ  trace hiá»‡n táº¡i cho tháº¥y route Ä‘Ã´i lÃºc nghiÃªng quÃ¡ nhanh vá» retrieval theo keyword máº¡nh, lÃ m policy/MCP chÆ°a Ä‘Æ°á»£c kÃ­ch hoáº¡t Ä‘Ãºng thá»i Ä‘iá»ƒm. TÃ´i ká»³ vá»ng cáº£i tiáº¿n nÃ y tÄƒng Ä‘á»™ Ä‘áº§y Ä‘á»§ cÃ¢u tráº£ lá»i mÃ  váº«n giá»¯ kháº£ nÄƒng giáº£i thÃ­ch qua `route_reason`.
