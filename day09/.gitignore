@@ -1,0 +1,55 @@
+# -----------------------------
+# Secrets / local env
+# -----------------------------
+**/.env
+**/.env.*
+!**/.env.example
+
+# -----------------------------
+# Python caches / build outputs
+# -----------------------------
+**/__pycache__/
+**/*.py[cod]
+**/*$py.class
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.coverage
+**/.coverage.*
+**/htmlcov/
+**/dist/
+**/build/
+**/*.egg-info/
+
+# -----------------------------
+# Virtual environments
+# -----------------------------
+**/.venv/
+**/venv/
+**/ENV/
+**/env/
+
+# -----------------------------
+# IDE / OS noise
+# -----------------------------
+**/.vscode/
+**/.idea/
+**/.DS_Store
+**/Thumbs.db
+
+# -----------------------------
+# Local data/cache artifacts
+# -----------------------------
+**/chroma_db/
+**/*.sqlite3
+
+# Temporary helper files generated during review/debug
+lab/tmp_group_numbered.txt
+lab/tmp_individual_numbered.txt
+
+# -----------------------------
+# NOTE:
+# Keep required submission artifacts tracked:
+# - lab/artifacts/grading_run.jsonl
+# - lab/artifacts/traces/
+# -----------------------------
