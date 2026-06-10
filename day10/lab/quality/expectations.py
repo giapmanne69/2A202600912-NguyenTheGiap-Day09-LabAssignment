@@ -112,5 +112,55 @@ def run_expectations(cleaned_rows: List[Dict[str, Any]]) -> Tuple[List[Expectati
         )
     )
 
+    # E7 (new): exported_at phải là ISO datetime để phục vụ freshness chính xác
+    exported_bad = [
+        r
+        for r in cleaned_rows
+        if not re.match(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})?$", (r.get("exported_at") or "").strip())
+    ]
+    ok7 = len(exported_bad) == 0
+    results.append(
+        ExpectationResult(
+            "exported_at_iso_datetime",
+            ok7,
+            "halt",
+            f"non_iso_exported_at_rows={len(exported_bad)}",
+        )
+    )
+
+    # E8 (new): không còn note migration cũ của policy-v3 trong refund context
+    legacy_note_rows = [
+        r
+        for r in cleaned_rows
+        if r.get("doc_id") == "policy_refund_v4"
+        and "bản sync cũ policy-v3" in (r.get("chunk_text") or "").lower()
+    ]
+    ok8 = len(legacy_note_rows) == 0
+    results.append(
+        ExpectationResult(
+            "refund_no_legacy_sync_note",
+            ok8,
+            "warn",
+            f"legacy_note_rows={len(legacy_note_rows)}",
+        )
+    )
+
+    # E9 (new): FAQ cleaned không còn prefix nhiễu 'FAQ bổ sung:'
+    faq_prefix_rows = [
+        r
+        for r in cleaned_rows
+        if r.get("doc_id") == "it_helpdesk_faq"
+        and (r.get("chunk_text") or "").lower().startswith("faq bổ sung:")
+    ]
+    ok9 = len(faq_prefix_rows) == 0
+    results.append(
+        ExpectationResult(
+            "it_faq_no_bo_sung_prefix",
+            ok9,
+            "warn",
+            f"faq_prefix_rows={len(faq_prefix_rows)}",
+        )
+    )
+
     halt = any(not r.passed and r.severity == "halt" for r in results)
     return results, halt
